@@ -1,0 +1,1 @@
+gmhmmp-rs: warning: record longgap: a noncoding region of 4515 bp is longer than the noncoding length table of model smallmax.mod (4084 entries, from MAXN 3000 and the gaps next to each start); computing its length score from NDEC 100 (not handled by the original)

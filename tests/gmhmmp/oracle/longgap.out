@@ -1,0 +1,16 @@
+GeneMark.hmm PROKARYOTIC (Version 3.20)
+Date: Fri Jan  1 16:34:18 2027
+Sequence file name: longgap.fa
+Model file name: smallmax.mod
+RBS: false
+Model information: GeneMarkS_default_gcode_1
+
+FASTA definition line: longgap 4000 bp without a gene end, then a stop that overlaps a start
+Predicted genes
+   Gene    Strand    LeftEnd    RightEnd       Gene     Class
+    #                                         Length
+    1        +          <1         117          117        1
+    2        +         229         756          528        1
+    3        +        4817        5272          456        1
+    4        +        5272        5637          366        1
+

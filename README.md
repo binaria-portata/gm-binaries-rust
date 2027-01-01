@@ -71,7 +71,7 @@ Each test runs a program on the same input as the original and compares
 stdout, stderr, exit code and every output file byte for byte.
 
 - `tests/compare.sh` (gmhmme3, `tests/cases.tsv`, 96 cases) and
-  `SUITE=gmhmmp tests/compare.sh` (gmhmmp, `tests/gmhmmp/cases.tsv`, 60
+  `SUITE=gmhmmp tests/compare.sh` (gmhmmp, `tests/gmhmmp/cases.tsv`, 62
   cases): against stored outputs in `tests/oracle/` and
   `tests/gmhmmp/oracle/` (date lines masked). All pass. For the cases listed
   under Known differences, the stored output is the port's.
@@ -137,6 +137,14 @@ gmhmmp-rs (gmhmmp):
 
 - An N inside a noncoding gap of 1 to ORDM bases between a stop and a start
   uses the Markov table's N value.
+- A noncoding region longer than the noncoding length table gets the length
+  score that the model defines for it (from NDEC), with a warning. The
+  original sizes the table from MAXN and from the gap in front of each gene
+  start, then reads past it when a stop overlaps or touches the next start
+  and the gene end before that lies further away than MAXN (seen on a 121 kb
+  transcript). What it reads there is not defined, so its predictions next
+  to such a region can differ from the port's (test cases `longgap`,
+  `longgap_gff`).
 - Error for: a model key without a value at the end of the model text;
   MINC > MAXC + 2; ORDM >= 14; RBSM with 4 * RBSS above the int range;
   MINC < 7 when a gene shorter than 7 bp occurs; option `-u`.

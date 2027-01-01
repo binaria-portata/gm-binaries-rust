@@ -60,3 +60,5 @@ nan_i_gff	-p 0 -m GeneMark_hmm.mod -i nan -f G -r transcripts.fa
 nan_x	-m GeneMark_hmm.mod -x nan -r -f G transcripts.fa
 nan_E_h	-m GeneMark_hmm.mod -E nan -h 1000 -r tr_edge.fa
 order8	-p 0 -m order8.mod -f G transcripts.fa
+longgap	-m smallmax.mod longgap.fa
+longgap_gff	-p 0 -m smallmax.mod -r -f G longgap.fa

@@ -547,9 +547,7 @@ impl Model {
             return;
         }
         let nn = p2_req.max(self.maxn) as usize;
-        let p = (-1.0 / self.ndec).exp();
-        let a = (1.0 - p).ln();
-        let b = p.ln();
+        let (a, b) = self.noncoding_length_coeffs();
         let mut t = vec![0.0f64; nn + 9];
         for i in 0..nn {
             t[8 + i] = i as f64 * b + a;
@@ -559,6 +557,21 @@ impl Model {
             t[j] = t[8];
         }
         self.dur_n = t;
+    }
+
+    /// `(ln(1-e), ln e)` with `e = exp(-1/NDEC)`: the two constants of the
+    /// noncoding length table.
+    fn noncoding_length_coeffs(&self) -> (f64, f64) {
+        let p = (-1.0 / self.ndec).exp();
+        ((1.0 - p).ln(), p.ln())
+    }
+
+    /// The noncoding length term for `d = noncoding length + 7 >= 8`,
+    /// computed with the expression that fills `dur_n[d]`. For a `d` the
+    /// table does not cover (see `Dp::nc_dur` in predict.rs).
+    pub fn noncoding_length_term(&self, d: i64) -> f64 {
+        let (a, b) = self.noncoding_length_coeffs();
+        (d - 8) as f64 * b + a
     }
 
     fn build_markov(&mut self) {

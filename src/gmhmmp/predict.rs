@@ -1170,6 +1170,9 @@ struct Dp<'a> {
     next_fstop: Vec<usize>,
     /// Speed-up: indices of reverse starts (flags & 8), ascending.
     rstarts: Vec<usize>,
+    /// Largest `d` asked from [`Dp::nc_dur`] that the noncoding length
+    /// table does not cover; 0 if none.
+    nc_past_table: std::cell::Cell<i64>,
 }
 
 /// DP update rule used almost everywhere: take the candidate if the cell
@@ -1206,9 +1209,31 @@ impl Dp<'_> {
     /// Noncoding length term `nl_len[d]` (model table M+0xa8) for
     /// `d = pos(GB) - pos(GE)` = noncoding length + 7: [0] = NEG,
     /// [1..=8] = ln(1-e), [8+i] = i ln e + ln(1-e) with e = exp(-1/NDEC).
+    ///
+    /// Intended difference: the table is sized from the distance of every
+    /// GB site to the nearest GE site before it ([`max_lengths`]), but
+    /// [`Dp::nc_candidates`] skips GE sites that overlap or touch the GB
+    /// site or leave at most k bases, and takes the next one further left
+    /// without a MAXN test. That `d` can be past the table (seen on a
+    /// 121 kb transcript with a 68 kb stretch without a gene end). The
+    /// binary then reads the heap behind the table (0.0 in the gdb run, or
+    /// anything else); the port computes the entry the table would hold.
+    /// The last entry of the table is never filled and counts as past it.
     #[inline]
     fn nc_dur(&self, d: i64) -> f64 {
-        self.m.dur_n[d as usize]
+        let t = &self.m.dur_n;
+        if (d as usize) < t.len() - 1 {
+            t[d as usize]
+        } else {
+            self.nc_dur_past_table(d)
+        }
+    }
+
+    #[cold]
+    fn nc_dur_past_table(&self, d: i64) -> f64 {
+        debug_assert!(d >= 8);
+        self.nc_past_table.set(self.nc_past_table.get().max(d));
+        self.m.noncoding_length_term(d)
     }
 
     /// Overlap penalty (0x417690 and the inline copies in 0x4165c0): our
@@ -2067,7 +2092,11 @@ pub struct Gene {
 /// [`traceback`]. `idx` = Markov image, `nuc` = codes before R/Y
 /// resolution, `m` = the record's model with length tables already sized
 /// for this record.
-pub fn run_dp(sites: &mut Vec<Site>, idx: &Image, nuc: &[u8], m: &Model, par: &DpParams) {
+///
+/// Returns the largest `d` (noncoding length + 7) that the noncoding length
+/// table of `m` did not cover (see `Dp::nc_dur`), for the warning in main;
+/// `None` for every record the original handles.
+pub fn run_dp(sites: &mut Vec<Site>, idx: &Image, nuc: &[u8], m: &Model, par: &DpParams) -> Option<i64> {
     let n = idx.v.len() as i64;
     let mut dp = Dp {
         s: sites,
@@ -2087,6 +2116,7 @@ pub fn run_dp(sites: &mut Vec<Site>, idx: &Image, nuc: &[u8], m: &Model, par: &D
         ge_sites: Vec::new(),
         next_fstop: Vec::new(),
         rstarts: Vec::new(),
+        nc_past_table: std::cell::Cell::new(0),
     };
     // speed-up lists (see the module docs)
     let len = dp.s.len();
@@ -2098,6 +2128,8 @@ pub fn run_dp(sites: &mut Vec<Site>, idx: &Image, nuc: &[u8], m: &Model, par: &D
     }
     dp.next_fstop = nf;
     dp.run();
+    let d = dp.nc_past_table.get();
+    (d > 0).then_some(d)
 }
 
 /// Best end of the parse (0x412310): the end sentinel, unless a site with

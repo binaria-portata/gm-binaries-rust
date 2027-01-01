@@ -1,0 +1,14 @@
+##gff-version 2
+##source-version GeneMark.hmm_PROKARYOTIC 3.20
+##date: Fri Jan  1 16:34:18 2027
+# Sequence file name: longgap.fa
+# Model file name: smallmax.mod
+# RBS: true
+# Model information: GeneMarkS_default_gcode_1
+
+longgap 4000 bp without a gene end, then a stop that overlaps a start	GeneMark.hmm	CDS	1	117	-157.285191	+	0	gene_id=1, length=117, gene_score=-157.285191, rbs_score=0.080000, rbs_spacer=-1, stop_enforced=N, start_codon=0, logodd=11.925269
+longgap 4000 bp without a gene end, then a stop that overlaps a start	GeneMark.hmm	CDS	138	302	-225.773207	-	0	gene_id=2, length=165, gene_score=-225.773207, rbs_score=1.802512, rbs_spacer=-1, stop_enforced=N, start_codon=0, logodd=2.834643
+longgap 4000 bp without a gene end, then a stop that overlaps a start	GeneMark.hmm	CDS	496	756	-367.193747	+	0	gene_id=3, length=261, gene_score=-367.193747, rbs_score=0.603767, rbs_spacer=-1, stop_enforced=N, start_codon=0, logodd=5.914097
+longgap 4000 bp without a gene end, then a stop that overlaps a start	GeneMark.hmm	CDS	4817	5272	-654.864479	+	0	gene_id=4, length=456, gene_score=-654.864479, rbs_score=-1.945648, rbs_spacer=-1, stop_enforced=N, start_codon=0, logodd=0.917293
+longgap 4000 bp without a gene end, then a stop that overlaps a start	GeneMark.hmm	CDS	5272	5637	-509.556955	+	0	gene_id=5, length=366, gene_score=-509.556955, rbs_score=-1.044572, rbs_spacer=-1, stop_enforced=N, start_codon=0, logodd=19.031479
+

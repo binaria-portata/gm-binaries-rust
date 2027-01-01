@@ -377,7 +377,17 @@ fn run(argv: &[String]) -> i32 {
         }
         let dp_params = predict::DpParams { hmin: s.min_heu_len as i64, ev_score: s.evidence_score, allow_overlap: s.overlap, q: s.overlap_penalty, p };
         tstamp(&mut stage_clock, 2);
-        predict::run_dp(&mut map.sites, &markov_idx, &pre_ry, m, &dp_params);
+        if let Some(d) = predict::run_dp(&mut map.sites, &markov_idx, &pre_ry, m, &dp_params) {
+            eprintln!(
+                "gmhmmp-rs: warning: record {}: a noncoding region of {} bp is longer than the noncoding length table of model {} ({} entries, from MAXN {} and the gaps next to each start); computing its length score from NDEC {} (not handled by the original)",
+                rec.id,
+                d - 7,
+                s.model,
+                m.dur_n.len(),
+                m.maxn,
+                m.ndec
+            );
+        }
         tstamp(&mut stage_clock, 3);
         let mut genes = predict::traceback(&mut map.sites, n as i64, m);
         predict::n_ends(&mut genes, &rec.orig);
